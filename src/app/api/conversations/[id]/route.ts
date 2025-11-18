@@ -5,9 +5,13 @@ import { ConversationModel } from "@/models/Conversation";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
   await connectDB();
-  const conversation = await ConversationModel.findOne({ userId: params.id, platform: "line" }).lean();
+  const { id } = await context.params;
+  const conversation = await ConversationModel.findOne({ userId: id, platform: "line" }).lean();
 
   if (!conversation) {
     return NextResponse.json({ message: "Not found" }, { status: 404 });
